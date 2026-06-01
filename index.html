@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mi Portafolio con Música Continua</title>
+    <style>
+        /* Pantalla completa para el sitio */
+        body, html { margin: 0; padding: 0; height: 100%; overflow: hidden; font-family: sans-serif; background-color: #000; }
+        iframe { width: 100%; height: 100%; border: none; }
+
+        /* Controles de música flotantes permanentes */
+        #music-controls {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            background: rgba(0, 0, 0, 0.85);
+            backdrop-filter: blur(5px);
+            padding: 10px 15px;
+            border-radius: 30px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            z-index: 99999;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.5);
+        }
+
+        #music-controls button {
+            background: none;
+            border: none;
+            color: white;
+            font-size: 18px;
+            cursor: pointer;
+            transition: transform 0.2s;
+            padding: 5px;
+        }
+
+        #music-controls button:hover { transform: scale(1.15); }
+        #track-info { color: #ccc; font-size: 12px; max-width: 120px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    </style>
+</head>
+<body>
+
+    <!-- Elemento de Audio Nativo -->
+    <audio id="bg-audio" crossorigin="anonymous"></audio>
+
+    <!-- Google Sites usando el visor incrustable para evitar el rechazo de conexión -->
+    <iframe src="https://google.com"></iframe>
+
+    <!-- Barra de control que NUNCA se reinicia porque está fuera del iframe -->
+    <div id="music-controls">
+        <span id="track-info">Cargando...</span>
+        <button id="btn-play-pause" title="Pausar/Reproducir">⏸️</button>
+        <button id="btn-next" title="Siguiente canción">⏭️</button>
+    </div>
+
+    <script>
+        const playlist = [
+            { name: "Hold The Line", url: "https://google.com" },
+            { name: "Killing my Love", url: "https://google.com" },
+            { name: "Deja Vu", url: "https://google.com" },
+            { name: "Night Of Fire", url: "https://google.com" },
+            { name: "Chemical Love", url: "https://google.com" },
+            { name: "Running in the 90's", url: "https://google.com" }
+        ];
+
+        let currentTrackIndex = 0;
+        const audio = document.getElementById('bg-audio');
+        const btnPlayPause = document.getElementById('btn-play-pause');
+        const btnNext = document.getElementById('btn-next');
+        const trackInfo = document.getElementById('track-info');
+
+        function loadTrack(index) {
+            currentTrackIndex = index;
+            audio.src = playlist[currentTrackIndex].url;
+            trackInfo.textContent = playlist[currentTrackIndex].name;
+ 
+            audio.play()
+                .then(() => { btnPlayPause.textContent = "⏸️"; })
+                .catch(() => {
+                    btnPlayPause.textContent = "▶️";
+                    trackInfo.textContent = "Clic para reproducir";
+                });
+        }
+
+        btnPlayPause.addEventListener('click', () => {
+            if (audio.paused) {
+                audio.play();
+                btnPlayPause.textContent = "⏸️";
+                trackInfo.textContent = playlist[currentTrackIndex].name;
+            } else {
+                audio.pause();
+                btnPlayPause.textContent = "▶️";
+            }
+        });
+
+        btnNext.addEventListener('click', () => {
+            loadTrack((currentTrackIndex + 1) % playlist.length);
+        });
+
+        audio.addEventListener('ended', () => {
+            loadTrack((currentTrackIndex + 1) % playlist.length);
+        });
+
+        window.addEventListener('DOMContentLoaded', () => {
+            loadTrack(0);
+            document.body.addEventListener('click', () => {
+                if (audio.paused && btnPlayPause.textContent !== "▶️") {
+                    audio.play().then(() => { btnPlayPause.textContent = "⏸️"; });
+                }
+            }, { once: true });
+        });
+    </script>
+
+</body>
+</html>
